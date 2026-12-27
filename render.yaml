@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cellio-backend
+    runtime: node
+    plan: free
+    buildCommand: "echo 'Zero-dependency Node 20 backend ready'"
+    startCommand: "node src/server.js"
+    healthCheckPath: "/api/v1/health"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CELLIO_JWT_SECRET
+        generateValue: true
+      - key: ENABLE_DEV_SEED
+        value: "true"
