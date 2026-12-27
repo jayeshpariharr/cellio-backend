@@ -1,0 +1,16 @@
+{
+  "name": "cellio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cellio Shared Authoritative Backend API — Modular Monolith (B2C, C2B, B2B Wholesale, Repair, Admin, Audit)",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/backend.test.js",
+    "typecheck": "echo 'Use tsc --noEmit after npm install in online env'"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

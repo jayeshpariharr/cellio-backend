@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info:
+  title: Cellio Shared Authoritative API
+  version: 1.0.0
+  description: Unified backend contract for Cellio Consumer Web, Business Web, Consumer Mobile, Business Mobile, and Admin Console.
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /health:
+    get: { summary: Service health check }
+  /auth/login:
+    post: { summary: Authenticate user and return signed dev bearer token }
+  /auth/me:
+    get: { summary: Return current user, business memberships, capabilities & role }
+  /localities:
+    get: { summary: List active cities & hyperlocal coverage zones }
+  /b2c/listings:
+    get: { summary: Public hyperlocal B2C listings (redacted — never exposes cost/IMEI/supplier) }
+    post: { summary: Retailer publishes B2C listing from owned inventory unit }
+  /b2c/reservations:
+    post: { summary: Consumer creates idempotent reservation (locks stock atomically) }
+  /b2c/reservations/{id}/transition:
+    post: { summary: Confirm, complete, or cancel reservation with stock release/deduct }
+  /c2b/requests:
+    get: { summary: List eligible C2B sell requests (masked contact) }
+    post: { summary: Consumer creates sell request }
+  /c2b/requests/{id}/bids:
+    post: { summary: KYB-verified merchant submits blind bid (contact-leak blocked) }
+  /c2b/requests/{id}/accept:
+    post: { summary: Consumer accepts winning blind bid }
+  /c2b/requests/{id}/acquire:
+    post: { summary: Merchant completes inspection & intakes unit into RePick inventory }
+  /b2b/listings:
+    get: { summary: Separate B2B wholesale listings with authoritative quantity slabs }
+    post: { summary: Wholesaler publishes B2B listing }
+  /b2b/orders:
+    post: { summary: Retailer places wholesale order (server computes slab price) }
+  /b2b/orders/{id}/confirm:
+    post: { summary: Supplier confirms order }
+  /b2b/orders/{id}/receive:
+    post: { summary: Buyer records Goods Receipt & increments inventory atomically }
+  /b2b/rfqs:
+    post: { summary: Retailer broadcasts RFQ to wholesalers }
+  /b2b/rfqs/{id}/quotes:
+    post: { summary: Wholesaler submits quotation }
+  /repair/leads:
+    post: { summary: Consumer raises masked IVR repair request }
+  /repair/jobs/{id}/parts:
+    post: { summary: Allocate spare part once to repair job }
+  /repair/jobs/{id}/invoice:
+    post: { summary: Generate repair invoice (duplicate guarded; water-damage 0-day warranty default) }
+  /admin/overview:
+    get: { summary: Platform admin KPI summary (403 for non-admins) }
+  /admin/merchants/{id}/kyb:
+    post: { summary: Approve or reject merchant KYB status }
+  /admin/listings/{id}/moderate:
+    post: { summary: Moderate B2C listing status }
+  /admin/localities:
+    post: { summary: Add or update locality coverage policy }
+  /admin/disputes:
+    get: { summary: List disputes }
+    post: { summary: Create or resolve dispute }
+  /admin/config:
+    get: { summary: Get commercial fee config & feature flags }
+    put: { summary: Update commercial fee config & feature flags }
+  /admin/audit:
+    get: { summary: Read immutable append-only audit log }
