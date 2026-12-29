@@ -1,0 +1,23 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cellio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cellio
+      POSTGRES_USER: cellio
+      POSTGRES_PASSWORD: cellio_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - cellio_pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cellio -d cellio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cellio_pgdata:

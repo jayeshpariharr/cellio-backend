@@ -1,16 +1,85 @@
 import { hashPassword } from '../utils/security.js';
+import { DEFAULT_RANKING_WEIGHTS } from '../utils/ranking.js';
+
+function buildMultiSellerCluster() {
+  const zones = ['heena_arcade', 'char_rasta', 'gunjan', 'chala', 'gidc', 'daman', 'silvassa', 'pardi', 'valsad', 'umbergaon'];
+  const prefixes = [
+    'Shreeji', 'Om', 'Patel', 'Surya', 'National', 'Galaxy', 'Royal', 'Prime',
+    'Apex', 'Metro', 'Star', 'Classic', 'City', 'Bharat', 'Digital', 'Super',
+    'Krishna', 'Ambika', 'Mahavir', 'Shiv', 'Ganesh', 'Vapi', 'Gujarat', 'Horizon',
+    'Smart', 'Tech', 'Nexus', 'Elite', 'Value', 'Express', 'Corner', 'Hub',
+  ];
+  const businesses = [];
+  const listings = [];
+
+  for (let i = 1; i <= 31; i += 1) {
+    const bizId = `biz-demo-${String(i).padStart(2, '0')}`;
+    const zone = zones[(i - 1) % zones.length];
+    const basePrice = 6799000 + ((i * 37000) % 450000); // ₹67,990 to ~₹72,490
+    const eta = 20 + ((i * 11) % 95); // 20–115 mins
+    const fee = i % 3 === 0 ? 0 : (i % 2 === 0 ? 9900 : 19900);
+    const dist = Number((0.6 + ((i * 1.3) % 14)).toFixed(1));
+    const bundleItems = i % 4 === 0 ? ['Tempered Glass', 'Clear Back Case'] : (i % 5 === 0 ? ['45W Adapter'] : []);
+    const benefitsValuePaise = i % 4 === 0 ? 89900 : (i % 5 === 0 ? 129900 : 0);
+
+    businesses.push({
+      id: bizId,
+      displayName: `${prefixes[i - 1]} Mobiles ${i} (Demo)`,
+      legalName: `${prefixes[i - 1]} Mobiles Demo ${i}`,
+      localityId: zone,
+      kybStatus: 'verified',
+      capabilities: ['sell_new', 'sell_accessories', 'buy_wholesale'],
+      entitlementPlan: 'core_free',
+      gstRegistered: i % 3 !== 0,
+      metrics: {
+        reliabilityScore: Number((0.78 + ((i * 0.017) % 0.2)).toFixed(2)),
+        ratingAvg: i % 7 === 0 ? null : Number((3.9 + ((i * 0.13) % 1.0)).toFixed(1)),
+        reviewCount: i % 7 === 0 ? 0 : 4 + (i % 28),
+        inventoryAccuracy: Number((0.82 + ((i * 0.015) % 0.17)).toFixed(2)),
+        cancellationRate: Number((0.01 + ((i * 0.008) % 0.08)).toFixed(3)),
+      },
+    });
+
+    listings.push({
+      id: `lst-iq15-${String(i).padStart(2, '0')}`,
+      businessId: bizId,
+      inventoryUnitId: `inv-iq15-${String(i).padStart(2, '0')}`,
+      productId: 'prod-iq15',
+      title: 'iQOO 15 (12GB / 256GB Alpha)',
+      variantLabel: '12GB / 256GB Alpha',
+      conditionGrade: 'New',
+      publicPricePaise: basePrice,
+      deliveryFeePaise: fee,
+      availableQty: 1 + (i % 4),
+      localityId: zone,
+      deliveryEtaMins: eta,
+      distanceKm: dist,
+      pickupAvailable: true,
+      bundleItems,
+      benefitsValuePaise,
+      moderationStatus: 'approved',
+    });
+  }
+
+  return { businesses, listings };
+}
 
 export function createSeedStore() {
   const demoPw = hashPassword('CellioDemo!2026');
+  const cluster = buildMultiSellerCluster();
 
   return {
     localities: [
+      { id: 'heena_arcade', city: 'Vapi', zone: 'Heena Arcade', pincode: '396191', b2cEnabled: true, c2bRadiusKm: 25, active: true },
+      { id: 'char_rasta', city: 'Vapi', zone: 'Char Rasta', pincode: '396191', b2cEnabled: true, c2bRadiusKm: 25, active: true },
       { id: 'gunjan', city: 'Vapi', zone: 'Gunjan', pincode: '396195', b2cEnabled: true, c2bRadiusKm: 25, active: true },
       { id: 'chala', city: 'Vapi', zone: 'Chala', pincode: '396191', b2cEnabled: true, c2bRadiusKm: 25, active: true },
       { id: 'gidc', city: 'Vapi', zone: 'GIDC', pincode: '396195', b2cEnabled: true, c2bRadiusKm: 25, active: true },
       { id: 'daman', city: 'Daman', zone: 'Nani Daman', pincode: '396210', b2cEnabled: true, c2bRadiusKm: 30, active: true },
       { id: 'silvassa', city: 'Silvassa', zone: 'Main Road', pincode: '396230', b2cEnabled: true, c2bRadiusKm: 30, active: true },
+      { id: 'pardi', city: 'Pardi', zone: 'Station Road', pincode: '396125', b2cEnabled: true, c2bRadiusKm: 25, active: true },
       { id: 'valsad', city: 'Valsad', zone: 'Station Road', pincode: '396001', b2cEnabled: true, c2bRadiusKm: 35, active: true },
+      { id: 'umbergaon', city: 'Umbergaon', zone: 'GIDC', pincode: '396171', b2cEnabled: true, c2bRadiusKm: 30, active: true },
     ],
     users: [
       { id: 'usr-admin', email: 'admin@cellio.demo', passwordHash: demoPw, fullName: 'Founder Admin (Demo)', isPlatformAdmin: true, businessId: null, role: 'platform_admin' },
@@ -18,6 +87,8 @@ export function createSeedStore() {
       { id: 'usr-retail-tech', email: 'stafftech@cellio.demo', passwordHash: demoPw, fullName: 'Shop Technician (Demo)', isPlatformAdmin: false, businessId: 'biz-retail-1', role: 'technician' },
       { id: 'usr-wholesaler', email: 'wholesaler@cellio.demo', passwordHash: demoPw, fullName: 'Silvassa Distributor (Demo)', isPlatformAdmin: false, businessId: 'biz-whole-1', role: 'owner' },
       { id: 'usr-tech', email: 'tech@cellio.demo', passwordHash: demoPw, fullName: 'Chala Repair Desk (Demo)', isPlatformAdmin: false, businessId: 'biz-repair-1', role: 'owner' },
+      { id: 'usr-dealer', email: 'dealer@cellio.demo', passwordHash: demoPw, fullName: 'Daman RePick Dealer (Demo)', isPlatformAdmin: false, businessId: 'biz-dealer-1', role: 'owner' },
+      { id: 'usr-combined', email: 'combined@cellio.demo', passwordHash: demoPw, fullName: 'Heena Combined Store (Demo)', isPlatformAdmin: false, businessId: 'biz-retail-1', role: 'owner' },
       { id: 'usr-buyer', email: 'buyer@cellio.demo', passwordHash: demoPw, fullName: 'Vapi Consumer (Demo)', isPlatformAdmin: false, businessId: null, role: 'consumer' },
     ],
     businesses: [
@@ -27,9 +98,10 @@ export function createSeedStore() {
         legalName: 'Gunjan Mobile Hub Demo LLP',
         localityId: 'gunjan',
         kybStatus: 'verified',
-        capabilities: ['sell_new', 'sell_used', 'sell_accessories', 'buy_used_c2b', 'accept_exchanges', 'buy_wholesale', 'repair_services', 'source_spare_parts'],
+        capabilities: ['sell_new', 'sell_used', 'sell_accessories', 'buy_used_c2b', 'accept_exchanges', 'buy_wholesale', 'sell_wholesale', 'repair_services', 'source_spare_parts'],
         entitlementPlan: 'core_free',
         gstRegistered: true,
+        metrics: { reliabilityScore: 0.96, ratingAvg: 4.8, reviewCount: 42, inventoryAccuracy: 0.97, cancellationRate: 0.02 },
       },
       {
         id: 'biz-whole-1',
@@ -40,6 +112,7 @@ export function createSeedStore() {
         capabilities: ['sell_wholesale', 'buy_wholesale'],
         entitlementPlan: 'core_free',
         gstRegistered: true,
+        metrics: { reliabilityScore: 0.94, ratingAvg: 4.6, reviewCount: 18, inventoryAccuracy: 0.95, cancellationRate: 0.03 },
       },
       {
         id: 'biz-repair-1',
@@ -50,13 +123,27 @@ export function createSeedStore() {
         capabilities: ['repair_services', 'device_inspections', 'source_spare_parts'],
         entitlementPlan: 'core_free',
         gstRegistered: false,
+        metrics: { reliabilityScore: 0.88, ratingAvg: null, reviewCount: 0, inventoryAccuracy: 0.9, cancellationRate: 0.05 },
       },
+      {
+        id: 'biz-dealer-1',
+        displayName: 'Daman RePick Dealer (Demo)',
+        legalName: 'Daman RePick Dealer Demo',
+        localityId: 'daman',
+        kybStatus: 'verified',
+        capabilities: ['sell_used', 'buy_used_c2b', 'accept_exchanges', 'buy_wholesale'],
+        entitlementPlan: 'core_free',
+        gstRegistered: true,
+        metrics: { reliabilityScore: 0.92, ratingAvg: 4.5, reviewCount: 14, inventoryAccuracy: 0.93, cancellationRate: 0.03 },
+      },
+      ...cluster.businesses,
     ],
     catalogueProducts: [
-      { id: 'prod-ip16', category: 'Smartphone', brand: 'Apple', modelName: 'iPhone 16', trackingType: 'imei', referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16.jpg' },
-      { id: 'prod-s25', category: 'Smartphone', brand: 'Samsung', modelName: 'Galaxy S25', trackingType: 'imei', referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-sm-s931.jpg' },
-      { id: 'prod-iq15', category: 'Smartphone', brand: 'iQOO', modelName: 'iQOO 15', trackingType: 'imei', referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/vivo-iqoo-15.jpg' },
-      { id: 'prod-m86', category: 'Smartphone', brand: 'Motorola', modelName: 'Moto G86 Power', trackingType: 'imei', referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g85.jpg' },
+      { id: 'prod-ip16', category: 'Smartphone', brand: 'Apple', modelName: 'iPhone 16', trackingType: 'imei', purposeTags: ['flagship', 'camera'], verifiedSpecsAvailable: true, referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16.jpg' },
+      { id: 'prod-s25', category: 'Smartphone', brand: 'Samsung', modelName: 'Galaxy S25', trackingType: 'imei', purposeTags: ['flagship', 'camera', 'gaming'], verifiedSpecsAvailable: true, referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-sm-s931.jpg' },
+      { id: 'prod-iq15', category: 'Smartphone', brand: 'iQOO', modelName: 'iQOO 15', trackingType: 'imei', purposeTags: ['gaming', 'flagship', 'battery'], verifiedSpecsAvailable: true, referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/vivo-iqoo-15.jpg' },
+      { id: 'prod-m86', category: 'Smartphone', brand: 'Motorola', modelName: 'Moto G86 Power', trackingType: 'imei', purposeTags: ['battery', 'daily'], verifiedSpecsAvailable: true, referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g85.jpg' },
+      { id: 'prod-neo10r', category: 'Smartphone', brand: 'iQOO', modelName: 'iQOO Neo 10R', trackingType: 'imei', purposeTags: ['gaming', 'battery'], verifiedSpecsAvailable: true, referenceImageUrl: 'https://fdn2.gsmarena.com/vv/bigpic/vivo-iqoo-15.jpg' },
     ],
     inventoryUnits: [
       {
@@ -87,6 +174,20 @@ export function createSeedStore() {
         stockState: 'available',
         supplierNamePrivate: 'Confidential Distributor Y',
       },
+      {
+        id: 'inv-shared-100',
+        businessId: 'biz-retail-1',
+        productId: 'prod-m86',
+        variantLabel: '8GB / 128GB (Shared Multi-Channel Pool)',
+        conditionGrade: 'New',
+        imei1: null,
+        imei2: null,
+        qty: 100,
+        purchaseCostPaise: 1380000,
+        sellingPricePaise: 1727400,
+        stockState: 'available',
+        supplierNamePrivate: 'Confidential Distributor Z',
+      },
     ],
     b2cListings: [
       {
@@ -98,6 +199,12 @@ export function createSeedStore() {
         variantLabel: '128GB Black',
         conditionGrade: 'New',
         publicPricePaise: 7190000,
+        deliveryFeePaise: 0,
+        deliveryEtaMins: 35,
+        distanceKm: 1.2,
+        pickupAvailable: true,
+        bundleItems: ['20W Adapter Check'],
+        benefitsValuePaise: 50000,
         availableQty: 1,
         localityId: 'gunjan',
         moderationStatus: 'approved',
@@ -111,10 +218,55 @@ export function createSeedStore() {
         variantLabel: '256GB Silver',
         conditionGrade: 'New',
         publicPricePaise: 7899000,
+        deliveryFeePaise: 0,
+        deliveryEtaMins: 40,
+        distanceKm: 1.2,
+        pickupAvailable: true,
+        bundleItems: [],
+        benefitsValuePaise: 0,
         availableQty: 2,
         localityId: 'gunjan',
         moderationStatus: 'approved',
       },
+      {
+        id: 'lst-m86-1',
+        businessId: 'biz-retail-1',
+        inventoryUnitId: 'inv-shared-100',
+        productId: 'prod-m86',
+        title: 'Motorola Moto G86 Power (8GB / 128GB)',
+        variantLabel: '8GB / 128GB',
+        conditionGrade: 'New',
+        publicPricePaise: 1727400,
+        deliveryFeePaise: 0,
+        deliveryEtaMins: 45,
+        distanceKm: 1.2,
+        pickupAvailable: true,
+        bundleItems: ['Clear Case'],
+        benefitsValuePaise: 29900,
+        availableQty: 100,
+        localityId: 'gunjan',
+        moderationStatus: 'approved',
+      },
+      {
+        id: 'lst-iq15-00',
+        businessId: 'biz-retail-1',
+        inventoryUnitId: null,
+        productId: 'prod-iq15',
+        title: 'iQOO 15 (12GB / 256GB Alpha)',
+        variantLabel: '12GB / 256GB Alpha',
+        conditionGrade: 'New',
+        publicPricePaise: 6899000,
+        deliveryFeePaise: 0,
+        deliveryEtaMins: 30,
+        distanceKm: 1.2,
+        pickupAvailable: true,
+        bundleItems: ['Tempered Glass', 'Gaming Trigger Set'],
+        benefitsValuePaise: 149900,
+        availableQty: 3,
+        localityId: 'gunjan',
+        moderationStatus: 'approved',
+      },
+      ...cluster.listings,
     ],
     reservations: [],
     c2bRequests: [
@@ -142,7 +294,7 @@ export function createSeedStore() {
         title: 'Motorola G86 Power (Wholesale Master Box)',
         availableQty: 25,
         minOrderQty: 1,
-        coverageLocalities: ['vapi', 'gunjan', 'chala', 'gidc', 'silvassa', 'daman', 'valsad'],
+        coverageLocalities: ['vapi', 'heena_arcade', 'char_rasta', 'gunjan', 'chala', 'gidc', 'silvassa', 'daman', 'pardi', 'valsad', 'umbergaon'],
         slabs: [
           { minQty: 1, maxQty: 4, unitPricePaise: 1420000 },
           { minQty: 5, maxQty: 9, unitPricePaise: 1390000 },
@@ -154,13 +306,115 @@ export function createSeedStore() {
     b2bOrders: [],
     goodsReceipts: [],
     rfqs: [],
+    findItForMeRequests: [
+      {
+        id: 'fifm-1',
+        consumerUserId: 'usr-buyer',
+        productQuery: 'iQOO Neo 10R (Gaming)',
+        budgetMaxPaise: 2800000,
+        localityId: 'gunjan',
+        urgency: 'same_day',
+        status: 'open',
+        responses: [],
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    khataAccounts: [
+      {
+        id: 'khata-1',
+        businessId: 'biz-whole-1',
+        counterpartyBusinessId: 'biz-retail-1',
+        counterpartyLabel: 'Gunjan Mobile Hub (Demo)',
+        creditLimitPaise: 5000000, // ₹50,000
+        outstandingPaise: 1850000, // ₹18,500 used → ₹31,500 available
+        status: 'active',
+        entries: [
+          {
+            id: 'ke-1',
+            type: 'debit',
+            amountPaise: 1850000,
+            note: 'Opening balance — accessories lot',
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      },
+    ],
+    marketFeedPosts: [
+      {
+        id: 'feed-1',
+        businessId: 'biz-retail-1',
+        linkedListingId: 'lst-1',
+        caption: 'Apple iPhone 16 128GB Black sealed unit ready at Gunjan counter.',
+        availabilityStatus: 'available',
+        createdAt: new Date().toISOString(),
+      },
+    ],
     spareParts: [
       { id: 'sp-1', businessId: 'biz-repair-1', name: 'OLED Display Assembly (Compatible)', compatibleModel: 'iPhone 13', qualityGrade: 'compatible', qty: 4, reservedQty: 0, costPaise: 320000, installPricePaise: 490000 },
+    ],
+    brands: [
+      { id: 'br-apple', name: 'Apple', active: true, productCount: 1 },
+      { id: 'br-samsung', name: 'Samsung', active: true, productCount: 1 },
+      { id: 'br-iqoo', name: 'iQOO', active: true, productCount: 2 },
+      { id: 'br-motorola', name: 'Motorola', active: true, productCount: 1 },
+    ],
+    categories: [
+      { id: 'cat-phone', name: 'Smartphones', active: true },
+      { id: 'cat-laptop', name: 'Laptops', active: true },
+      { id: 'cat-tablet', name: 'Tablets', active: true },
+      { id: 'cat-acc', name: 'Accessories', active: true },
+      { id: 'cat-audio', name: 'Audio & Earbuds', active: true },
+      { id: 'cat-repair', name: 'Repair Services', active: true },
+    ],
+    productVariants: [
+      { id: 'var-ip16-128', productId: 'prod-ip16', sku: 'APL-IP16-128-BLK', ram: '8GB', storage: '128GB', color: 'Black', active: true },
+      { id: 'var-s25-256', productId: 'prod-s25', sku: 'SAM-S25-256-SLV', ram: '12GB', storage: '256GB', color: 'Silver', active: true },
+      { id: 'var-iq15-256', productId: 'prod-iq15', sku: 'IQO-15-256-ALP', ram: '12GB', storage: '256GB', color: 'Alpha', active: true },
+      { id: 'var-m86-128', productId: 'prod-m86', sku: 'MOT-G86P-128', ram: '8GB', storage: '128GB', color: 'Blue', active: true },
+    ],
+    sparePartCompat: [
+      { id: 'SP-0001', partType: 'LCD / Display', supplierSku: '0312386728', mpn: 'A64V04M', models: ['Galaxy A6', 'Galaxy J6'], status: 'supplier_listed' },
+      { id: 'SP-0002', partType: 'OLED Display', supplierSku: 'IP13-OLED-CMP', mpn: 'OLED-IP13-C', models: ['iPhone 13'], status: 'supplier_listed' },
+    ],
+    exchangeRecords: [
+      {
+        id: 'exc-1',
+        code: 'EXC-101',
+        consumerUserId: 'usr-buyer',
+        newListingId: 'lst-1',
+        newDevicePricePaise: 7190000,
+        oldDeviceBrand: 'OnePlus',
+        oldDeviceModel: 'OnePlus 11R',
+        oldDeviceCondition: 'Excellent',
+        dealerBusinessId: null,
+        buybackOfferPaise: null,
+        effectiveUpgradePaise: null,
+        status: 'requested',
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    inspectionPartners: [
+      { id: 'insp-1', name: 'Chala Precision Desk (Demo)', localityId: 'chala', specialization: 'Smartphone & Display Diagnostics', kybStatus: 'verified', completedChecks: 12, active: true },
+      { id: 'insp-2', name: 'Gunjan Tech Check (Demo)', localityId: 'gunjan', specialization: 'Battery & Board Check', kybStatus: 'pending', completedChecks: 0, active: true },
+    ],
+    paymentsLedger: [
+      { id: 'pay-1', referenceType: 'commission', referenceId: 'VM-DEMO-100', businessId: 'biz-retail-1', amountPaise: 19900, commissionPaise: 19900, mode: 'wallet_settlement', status: 'recorded', createdAt: new Date().toISOString() },
+    ],
+    returnsRefunds: [
+      { id: 'ret-1', entityType: 'reservation', entityId: 'VM-DEMO-1', consumerUserId: 'usr-buyer', reason: 'Color mismatch at counter (demo sample)', refundPaise: 0, status: 'requested', createdAt: new Date().toISOString() },
+    ],
+    merchantSubscriptions: [
+      { id: 'sub-1', businessId: 'biz-retail-1', planCode: 'core_free', monthlyFeePaise: 0, status: 'active', startedAt: new Date().toISOString() },
+      { id: 'sub-2', businessId: 'biz-whole-1', planCode: 'listing_pack_10', monthlyFeePaise: 99900, status: 'active', startedAt: new Date().toISOString() },
+    ],
+    notificationsLog: [
+      { id: 'ntf-1', userId: 'usr-buyer', businessId: null, channel: 'in_app', title: 'Welcome to Cellio', message: 'Compare nearby offers across Vapi, Daman, Silvassa & Valsad.', readAt: null, createdAt: new Date().toISOString() },
     ],
     repairJobs: [],
     disputes: [
       { id: 'dsp-1', entityType: 'reservation', entityId: 'VM-DEMO-1', reporterUserId: 'usr-buyer', reason: 'Demo sample: shop requested different color at counter', status: 'open', resolutionNote: '' },
     ],
+    rankingWeights: { ...DEFAULT_RANKING_WEIGHTS },
     commercialConfig: {
       b2cListingFeePaise: 0,
       newPhoneCommissionPaise: 19900,
@@ -177,9 +431,9 @@ export function createSeedStore() {
       },
     },
     auditLogs: [
-      { id: 1, at: new Date().toISOString(), actorUserId: 'system', actorRole: 'system', tenantBusinessId: null, action: 'SEED_INIT', entityType: 'system', entityId: 'vapi-demo', detail: { message: 'Synthetic Vapi demo seed initialized' } },
+      { id: 1, at: new Date().toISOString(), actorUserId: 'system', actorRole: 'system', tenantBusinessId: null, action: 'SEED_INIT', entityType: 'system', entityId: 'vapi-demo', detail: { message: 'Synthetic Vapi cluster seed initialized (10 localities, 32+ iQOO 15 offers)' } },
     ],
     idempotencyCache: {},
-    counters: { res: 1000, c2b: 101, b2b: 500, rpr: 200, audit: 1 },
+    counters: { res: 1000, c2b: 101, b2b: 500, rpr: 200, audit: 1, fifm: 1, feed: 1, khataEntry: 1, exc: 101, lst: 200, ntf: 1 },
   };
 }
