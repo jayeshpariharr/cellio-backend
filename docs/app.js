@@ -29,8 +29,13 @@ function dialog(html, wide = false) {
 }
 pop.onclose = () => { clearInterval(qrTimer); pop.replaceChildren(); };
 
-/* ===== COMPLETE MARKET ELECTRONICS CATEGORIES ===== */
-const CATS = [
+/* ===== FEATURE FLAG: Set true anytime to restore all 17 saved electronics categories ===== */
+const SHOW_EXTENDED_ELECTRONICS = false;
+const P1_CAT_IDS = ['new', 'repick', 'accessories'];
+const isVisibleProd = p => SHOW_EXTENDED_ELECTRONICS ? true : (P1_CAT_IDS.includes(p.category) || p.type === 'Feature phone');
+
+/* ===== COMPLETE MARKET ELECTRONICS CATEGORIES (ALL SAVED FOR P2) ===== */
+const ALL_CATS = [
   { id: 'new', name: 'Smartphones', hi: 'स्मार्टफ़ोन', gu: 'સ્માર્ટફોન', ico: 'smartphone', img: './media/p82.jpg', tag: '2–4 hr', desc: '5G flagships, mid-range & budget phones' },
   { id: 'repick', name: 'RePick Used', hi: 'RePick पुराने फ़ोन', gu: 'RePick જૂના ફોન', ico: 'rotate', img: './media/r0_main.jpg', tag: 'VIDEO', cls: 'rp', desc: 'Inspected pre-owned phones with clips' },
   { id: 'laptops', name: 'Laptops & PCs', hi: 'लैपटॉप व पीसी', gu: 'લેપટોપ અને પીસી', ico: 'laptop', img: './media/cat_laptop.jpg', tag: 'Today', desc: 'MacBooks, gaming, monitors, printers & Wi-Fi' },
@@ -50,7 +55,8 @@ const CATS = [
   { id: 'accessories', name: 'Accessories', hi: 'एक्सेसरीज़', gu: 'એક્સેસરીઝ', ico: 'zap', img: './media/cat_charger.svg', tag: '2–4 hr', desc: 'GaN chargers, cables, power banks & cases' },
   { id: 'reference', name: 'Feature Phones', hi: 'कीपैड फ़ोन', gu: 'કીપેડ ફોન', ico: 'phone', img: './media/p66.jpg', tag: 'REF', desc: '33 keypad & 4G VoLTE reference models' },
 ];
-const catBy = id => CATS.find(c => c.id === id) || CATS[0];
+const CATS = SHOW_EXTENDED_ELECTRONICS ? ALL_CATS : ALL_CATS.filter(c => ['new', 'repick', 'accessories', 'reference'].includes(c.id));
+const catBy = id => ALL_CATS.find(c => c.id === id) || ALL_CATS[0];
 const catLabel = id => { const c = catBy(id); return L(c.name, c.hi, c.gu); };
 
 /* ===== LOCAL PERSISTED STATE ===== */
@@ -219,7 +225,7 @@ function quoteTotals(items = cartItems, method = payMethod, coupon = appliedCoup
 function renderHeader() {
   const cnt = cartCount();
   const sum = cartSubtotal();
-  const navLinks = [
+  const navLinks = SHOW_EXTENDED_ELECTRONICS ? [
     ['/home', 'home', L('Home', 'होम', 'હોમ')],
     ['/electronics', 'grid', L('All Electronics', 'सभी इलेक्ट्रॉनिक्स', 'બધા ઇલેક્ટ્રોનિક્સ')],
     ['/new', 'smartphone', L('New Phones', 'नए फ़ोन', 'નવા ફોન')],
@@ -233,6 +239,11 @@ function renderHeader() {
     ['/category/kitchen', 'flame', 'Kitchen'],
     ['/category/cameras', 'camera', 'Cameras'],
     ['/category/gaming', 'gamepad', 'Gaming'],
+    ['/accessories', 'zap', L('Accessories', 'एक्सेसरीज़', 'એક્સેસરીઝ')],
+  ] : [
+    ['/home', 'home', L('Home', 'होम', 'હોમ')],
+    ['/new', 'smartphone', L('New Phones', 'नए फ़ोन', 'નવા ફોન')],
+    ['/repick', 'rotate', 'RePick'],
     ['/accessories', 'zap', L('Accessories', 'एक्सेसरीज़', 'એક્સેસરીઝ')],
   ];
   return `<header>
@@ -264,11 +275,17 @@ function renderHeader() {
 }
 
 function renderMobileNav() {
-  const items = [
+  const items = SHOW_EXTENDED_ELECTRONICS ? [
     ['/home', 'home', 'Home'],
     ['/electronics', 'grid', 'All'],
     ['/new', 'smartphone', 'Phones'],
     ['/repick', 'rotate', 'RePick'],
+    ['/account', 'account', 'Account'],
+  ] : [
+    ['/home', 'home', 'Home'],
+    ['/new', 'smartphone', 'Phones'],
+    ['/repick', 'rotate', 'RePick'],
+    ['/accessories', 'zap', 'Accessories'],
     ['/account', 'account', 'Account'],
   ];
   return `<nav class="mobile-nav" aria-label="Mobile navigation">
@@ -293,7 +310,7 @@ function liveSuggest(val) {
   }
   const catMatches = CATS.filter(c => (c.name + ' ' + c.desc).toLowerCase().includes(term)).slice(0, 4);
   const words = term.split(/\s+/);
-  const prodMatches = data.products.filter(p => words.every(w => (p.name + ' ' + p.brand + ' ' + p.spec + ' ' + p.type + ' ' + p.category).toLowerCase().includes(w))).slice(0, 6);
+  const prodMatches = data.products.filter(p => isVisibleProd(p) && words.every(w => (p.name + ' ' + p.brand + ' ' + p.spec + ' ' + p.type + ' ' + p.category).toLowerCase().includes(w))).slice(0, 6);
   if (!catMatches.length && !prodMatches.length) {
     sp.innerHTML = `<div class="sp-head">No direct matches</div><div style="padding:10px;font-size:13px" class="muted">Try searching “iPhone”, “Laptop”, “OLED TV”, “AC”, “AirPods”, or “PS5”.</div>`;
     sp.hidden = false;
@@ -323,15 +340,19 @@ function renderFooter() {
           </div>
         </div>
         <div>
-          <h4>Electronics Categories</h4>
+          <h4>Shop Cellio Vapi</h4>
           <ul>
-            ${[['/new','Smartphones'],['/repick','RePick Pre-Owned'],['/category/laptops','Laptops, Monitors & PCs'],['/category/tv','OLED & QLED Smart TVs'],['/category/cooling','ACs, Coolers & Fans'],['/category/refrigerators','Refrigerators'],['/category/washing','Washing Machines']].map(([p,t])=>`<li>${link(p,t)}</li>`).join('')}
+            ${SHOW_EXTENDED_ELECTRONICS
+              ? [['/new','Smartphones'],['/repick','RePick Pre-Owned'],['/category/laptops','Laptops, Monitors & PCs'],['/category/tv','OLED & QLED Smart TVs'],['/category/cooling','ACs, Coolers & Fans'],['/category/refrigerators','Refrigerators'],['/category/washing','Washing Machines']].map(([p,t])=>`<li>${link(p,t)}</li>`).join('')
+              : [['/new','New Smartphones'],['/repick','RePick Pre-Owned'],['/accessories','Accessories & Chargers'],['/reference','Feature Phone Archive'],['/saved','Saved Wishlist']].map(([p,t])=>`<li>${link(p,t)}</li>`).join('')}
           </ul>
         </div>
         <div>
-          <h4>More Categories</h4>
+          <h4>${SHOW_EXTENDED_ELECTRONICS ? 'More Categories' : 'Coming in Phase 2 (Saved)'}</h4>
           <ul>
-            ${[['/category/audio','Earbuds, Headphones & Audio'],['/category/wearables','Smartwatches & Rings'],['/category/kitchen','Kitchen Electronics'],['/category/appliances','Vacuums & Purifiers'],['/category/cameras','Cameras & Drones'],['/category/gaming','PS5, Xbox & Gaming'],['/category/smart_home','CCTV, Inverters & Auto'],['/accessories','Chargers & Accessories']].map(([p,t])=>`<li>${link(p,t)}</li>`).join('')}
+            ${SHOW_EXTENDED_ELECTRONICS
+              ? [['/category/audio','Earbuds, Headphones & Audio'],['/category/wearables','Smartwatches & Rings'],['/category/kitchen','Kitchen Electronics'],['/category/appliances','Vacuums & Purifiers'],['/category/cameras','Cameras & Drones'],['/category/gaming','PS5, Xbox & Gaming'],['/category/smart_home','CCTV, Inverters & Auto'],['/accessories','Chargers & Accessories']].map(([p,t])=>`<li>${link(p,t)}</li>`).join('')
+              : ['Laptops & PCs','Tablets & E-Readers','Smart TVs & Audio','ACs, Fridges & Washers','Kitchen & Home Appliances','Cameras, Gaming & Smart Home'].map(t=>`<li class="muted" style="opacity:.75">${t}</li>`).join('')}
           </ul>
         </div>
         <div>
@@ -397,7 +418,9 @@ function prodCard(p) {
 }
 
 /* ===== BRAND RAIL ===== */
-const TOP_BRANDS = ['Apple', 'Samsung', 'OnePlus', 'Nothing', 'Motorola', 'Google', 'Xiaomi / Redmi', 'OPPO', 'Vivo', 'Realme', 'iQOO', 'POCO', 'LG', 'Sony', 'Dell', 'HP', 'Lenovo', 'ASUS', 'Acer', 'JBL', 'Bose', 'boAt', 'Marshall', 'Dyson', 'Daikin', 'Voltas', 'Whirlpool', 'Bosch', 'IFB', 'Canon', 'Nikon', 'GoPro', 'DJI', 'PlayStation', 'Nintendo', 'Philips', 'TCL', 'TP-Link', 'Nokia', 'HMD', 'Lava', 'TECNO', 'Infinix', 'Jio'];
+const P1_BRANDS = ['Apple', 'Samsung', 'OnePlus', 'Nothing', 'Motorola', 'Google', 'Xiaomi / Redmi', 'OPPO', 'Vivo', 'Realme', 'iQOO', 'POCO', 'Infinix', 'Nokia', 'HMD', 'Lava', 'TECNO', 'itel', 'Jio', 'Anker', 'Spigen'];
+const ALL_BRANDS = ['Apple', 'Samsung', 'OnePlus', 'Nothing', 'Motorola', 'Google', 'Xiaomi / Redmi', 'OPPO', 'Vivo', 'Realme', 'iQOO', 'POCO', 'LG', 'Sony', 'Dell', 'HP', 'Lenovo', 'ASUS', 'Acer', 'JBL', 'Bose', 'boAt', 'Marshall', 'Dyson', 'Daikin', 'Voltas', 'Whirlpool', 'Bosch', 'IFB', 'Canon', 'Nikon', 'GoPro', 'DJI', 'PlayStation', 'Nintendo', 'Philips', 'TCL', 'TP-Link', 'Nokia', 'HMD', 'Lava', 'TECNO', 'Infinix', 'Jio'];
+const TOP_BRANDS = SHOW_EXTENDED_ELECTRONICS ? ALL_BRANDS : P1_BRANDS;
 function brandRail(onClickJs = 'pickBrand') {
   return `<div class="railbox">
     <div class="rail">
@@ -410,13 +433,14 @@ function brandRail(onClickJs = 'pickBrand') {
 function pickBrand(b) {
   brandFilter = b ? [b] : [];
   limit = 16;
-  if (route === '/home') { catFilter = ''; go('/electronics'); }
+  if (route === '/home') { catFilter = ''; go(SHOW_EXTENDED_ELECTRONICS ? '/electronics' : '/new'); }
   else draw();
 }
 
 /* ===== HOME PAGE ===== */
 function renderHome() {
-  const prods = data.products;
+  const prods = data.products.filter(isVisibleProd);
+  const buyableCount = prods.filter(p => !isFeat(p)).length;
   const countBy = cid => cid === 'reference' ? prods.filter(isFeat).length : prods.filter(p => p.category === cid && !isFeat(p)).length;
   const minBy = cid => {
     const arr = prods.filter(p => (cid === 'reference' ? isFeat(p) : p.category === cid && !isFeat(p)) && p.price > 0);
@@ -424,25 +448,28 @@ function renderHome() {
   };
   const featuredPhones = ['m82', 'm49', 'm71', 'm80', 's1', 's2', 'm108', 'm10'].map(pBy).filter(Boolean);
   const videoReels = prods.filter(p => p.video);
-  const techPicks = ['lp1', 'lp6', 'tb1', 'tb4', 'au1', 'au4', 'wr1', 'wr3'].map(pBy).filter(Boolean);
-  const homeAppliances = ['tv1', 'tv5', 'cl1', 'cl2', 'rf1', 'rf3', 'wm1', 'wm2'].map(pBy).filter(Boolean);
-  const creatorGaming = ['cm1', 'cm5', 'cm7', 'gm1', 'gm4', 'kt1', 'ap1', 'sh1'].map(pBy).filter(Boolean);
+  const accPicks = prods.filter(p => p.category === 'accessories').slice(0, 8);
+  const techPicks = SHOW_EXTENDED_ELECTRONICS ? ['lp1', 'lp6', 'tb1', 'tb4', 'au1', 'au4', 'wr1', 'wr3'].map(pBy).filter(Boolean) : [];
+  const homeAppliances = SHOW_EXTENDED_ELECTRONICS ? ['tv1', 'tv5', 'cl1', 'cl2', 'rf1', 'rf3', 'wm1', 'wm2'].map(pBy).filter(Boolean) : [];
+  const creatorGaming = SHOW_EXTENDED_ELECTRONICS ? ['cm1', 'cm5', 'cm7', 'gm1', 'gm4', 'kt1', 'ap1', 'sh1'].map(pBy).filter(Boolean) : [];
 
   return `
   <section class="hero-bento">
     <div class="hero-main">
       <div>
-        <span class="eyebrow">${icon('pin', 12)} VAPI HYPERLOCAL · ${prods.length} MARKET SKUs</span>
-        <h1>${L('Every electronic.<br>Delivered today.', 'हर इलेक्ट्रॉनिक।<br>आज आपके घर।', 'દરેક ઇલેક્ટ્રોનિક.<br>આજે જ ડિલિવરી.')}</h1>
-        <p>Phones, laptops, Smart TVs, ACs, appliances & RePick pre-owned phones — sourced from trusted local Vapi retailers with one transparent price.</p>
+        <span class="eyebrow">${icon('pin', 12)} VAPI HYPERLOCAL · ${SHOW_EXTENDED_ELECTRONICS ? prods.length + ' MARKET SKUs' : buyableCount + ' PHONES & ACCESSORIES'}</span>
+        <h1>${SHOW_EXTENDED_ELECTRONICS ? L('Every electronic.<br>Delivered today.', 'हर इलेक्ट्रॉनिक।<br>आज आपके घर।', 'દરેક ઇલેક્ટ્રોનિક.<br>આજે જ ડિલિવરી.') : L('Phones & Accessories.<br>Delivered today.', 'फ़ोन और एक्सेसरीज़।<br>आज आपके घर।', 'ફોન અને એક્સેસરીઝ.<br>આજે જ ડિલિવરી.')}</h1>
+        <p>${SHOW_EXTENDED_ELECTRONICS ? 'Phones, laptops, Smart TVs, ACs, appliances & RePick pre-owned phones — sourced from trusted local Vapi retailers with one transparent price.' : 'New 5G smartphones, video-inspected RePick pre-owned phones & genuine accessories — sourced from trusted local Vapi shops with one transparent price.'}</p>
       </div>
       <div class="hero-ctas">
         ${link('/new', `${L('Shop New Phones', 'नए फ़ोन देखें', 'નવા ફોન જુઓ')} ${icon('arrowRight', 16)}`, 'btn-primary')}
-        ${link('/electronics', `All ${prods.length} Electronics`, 'btn-dark')}
+        ${link(SHOW_EXTENDED_ELECTRONICS ? '/electronics' : '/accessories', SHOW_EXTENDED_ELECTRONICS ? `All ${prods.length} Electronics` : 'Shop Accessories', 'btn-dark')}
       </div>
     </div>
     ${link('/repick', `<span class="eyebrow">${icon('play', 11)} LIVE INSPECTION CLIPS</span><h2>RePick Pre-Owned</h2><p>Watch the real video clip, battery health & defects before buying.</p><span class="btn-orange btn-sm" style="width:fit-content">Explore RePick →</span>`, 'hero-side hero-repick')}
-    ${link('/category/tv', `<span class="eyebrow">${icon('wrench', 11)} SCHEDULED VAN + INSTALL</span><h2>TVs, ACs & Appliances</h2><p>OLED TVs, inverter ACs, fridges & washing machines from local showrooms.</p><img class="mini-prod" src="./media/cat_tv.jpg" alt="Smart TV"><span class="btn-soft btn-sm" style="width:fit-content;background:rgba(255,255,255,.15);color:#fff">Shop Large Appliances →</span>`, 'hero-side hero-appliances')}
+    ${SHOW_EXTENDED_ELECTRONICS
+      ? link('/category/tv', `<span class="eyebrow">${icon('wrench', 11)} SCHEDULED VAN + INSTALL</span><h2>TVs, ACs & Appliances</h2><p>OLED TVs, inverter ACs, fridges & washing machines from local showrooms.</p><img class="mini-prod" src="./media/cat_tv.jpg" alt="Smart TV"><span class="btn-soft btn-sm" style="width:fit-content;background:rgba(255,255,255,.15);color:#fff">Shop Large Appliances →</span>`, 'hero-side hero-appliances')
+      : link('/accessories', `<span class="eyebrow">${icon('zap', 11)} 2–4 HR EXPRESS</span><h2>Accessories & Chargers</h2><p>GaN fast chargers, MagSafe cases, earbuds, power banks & braided cables.</p><img class="mini-prod" src="./media/cat_charger.svg" alt="Accessories"><span class="btn-soft btn-sm" style="width:fit-content;background:rgba(255,255,255,.15);color:#fff">Browse Accessories →</span>`, 'hero-side hero-appliances')}
   </section>
 
   <section class="trust-strip" aria-label="Cellio guarantees">
@@ -453,10 +480,10 @@ function renderHome() {
   </section>
 
   <div class="sec-head">
-    <div><h2>Every Electronic in the Market</h2><p>Browse all 17 shopping categories + Feature Phone archive across smartphones, computers, home appliances, cameras, gaming & auto tech.</p></div>
-    ${link('/electronics', `View full catalogue (${prods.length}) ${icon('arrowRight', 15)}`, 'more')}
+    <div><h2>${SHOW_EXTENDED_ELECTRONICS ? 'Every Electronic in the Market' : 'Shop by Category'}</h2><p>${SHOW_EXTENDED_ELECTRONICS ? 'Browse all 17 shopping categories + Feature Phone archive across smartphones, computers, home appliances, cameras, gaming & auto tech.' : 'Vapi P1 Launch Focus: New Smartphones, Video-Inspected RePick & Genuine Accessories (more categories saved for Phase 2).'}</p></div>
+    ${link(SHOW_EXTENDED_ELECTRONICS ? '/electronics' : '/new', `View catalogue (${buyableCount}) ${icon('arrowRight', 15)}`, 'more')}
   </div>
-  <div class="cat-grid">
+  <div class="cat-grid ${SHOW_EXTENDED_ELECTRONICS ? '' : 'cat-grid-p1'}">
     ${CATS.map(c => {
       const target = c.id === 'new' ? '/new' : c.id === 'repick' ? '/repick' : c.id === 'accessories' ? '/accessories' : c.id === 'reference' ? '/reference' : '/category/' + c.id;
       const mn = minBy(c.id);
@@ -470,7 +497,7 @@ function renderHome() {
   </div>
 
   <div class="sec-head">
-    <div><h2>Shop by Brand</h2><p>40+ global and Indian electronics brands</p></div>
+    <div><h2>Shop by Brand</h2><p>${SHOW_EXTENDED_ELECTRONICS ? '40+ global and Indian electronics brands' : 'Top smartphone & accessory brands available in Vapi'}</p></div>
   </div>
   ${brandRail('pickBrand')}
 
@@ -496,6 +523,13 @@ function renderHome() {
   </div>
 
   <div class="sec-head">
+    <div><h2>Accessories & Everyday Essentials</h2><p>Fast chargers, power banks, MagSafe cases, tempered glass, cables & earbuds</p></div>
+    ${link('/accessories', `All ${countBy('accessories')} accessories ${icon('arrowRight', 15)}`, 'more')}
+  </div>
+  <div class="grid">${accPicks.map(prodCard).join('')}</div>
+
+  ${SHOW_EXTENDED_ELECTRONICS ? `
+  <div class="sec-head">
     <div><h2>Laptops, Tablets, Audio & Wearables</h2><p>Work, study, ANC sound & health tracking delivered from Vapi tech stores</p></div>
     ${link('/category/laptops', `Explore tech ${icon('arrowRight', 15)}`, 'more')}
   </div>
@@ -511,11 +545,11 @@ function renderHome() {
     <div><h2>Cameras, Gaming, Kitchen & Smart Home</h2><p>Creator gear, PS5/Xbox, air fryers, Dyson vacuums, CCTV & inverters</p></div>
     ${link('/electronics', `Browse all ${icon('arrowRight', 15)}`, 'more')}
   </div>
-  <div class="grid">${creatorGaming.map(prodCard).join('')}</div>
+  <div class="grid">${creatorGaming.map(prodCard).join('')}</div>` : ''}
 
   <div class="sec-head"><div><h2>How Cellio Vapi Works</h2><p>Built around neighbourhood trust and zero guesswork</p></div></div>
   <div class="steps-grid">
-    <div class="step-card"><span class="step-num">1</span><div><h3>Pick your exact model</h3><p>Choose storage, colour, and compare total price including delivery & installation upfront. For RePick, watch the real clip first.</p></div></div>
+    <div class="step-card"><span class="step-num">1</span><div><h3>Pick your exact model</h3><p>Choose storage, colour, and compare total price including delivery upfront. For RePick, watch the real clip first.</p></div></div>
     <div class="step-card"><span class="step-num">2</span><div><h3>Local shop confirms & packs</h3><p>A verified Vapi retailer confirms exact stock, checks seal/IMEI integrity, and prepares your GST specimen invoice.</p></div></div>
     <div class="step-card"><span class="step-num">3</span><div><h3>Inspect, then share OTP</h3><p>Open the box and verify the device before sharing your 6-digit delivery OTP. Something wrong? Refuse handover immediately.</p></div></div>
   </div>
@@ -525,9 +559,22 @@ function renderHome() {
 
 /* ===== CATALOG / CATEGORY / SEARCH / SAVED ===== */
 function renderCatalog(mode) {
+  if (!SHOW_EXTENDED_ELECTRONICS && !['electronics','search','saved','reference','new','repick','accessories'].includes(mode)) {
+    const info = catBy(mode);
+    return `<div class="card" style="margin:36px auto;max-width:600px;text-align:center;padding:38px 24px">
+      <span class="pill pill-amber">PHASE 2 · SAVED IN CATALOGUE</span>
+      <h1 style="margin:10px 0 6px">${esc(info.name)}</h1>
+      <p class="muted">This category is safely saved in the catalogue and temporarily hidden during the Vapi P1 launch (New Phones, RePick & Accessories).</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+        ${link('/new', 'Browse New Phones', 'btn-primary')}
+        ${link('/accessories', 'Browse Accessories', 'btn-soft')}
+      </div>
+    </div>`;
+  }
   const isAll = mode === 'electronics', isSearch = mode === 'search', isSaved = mode === 'saved', isRef = mode === 'reference';
   let baseCat = isAll || isSearch || isSaved ? catFilter : mode;
   let list = data.products.filter(p => {
+    if (!isVisibleProd(p)) return false;
     if (isSaved) return saved.includes(p.id);
     if (isRef) return isFeat(p);
     if (isSearch) {
@@ -558,8 +605,8 @@ function renderCatalog(mode) {
     return Number(canBuy(b)) - Number(canBuy(a)) || ((prio.indexOf(a.id) + 1 || 99) - (prio.indexOf(b.id) + 1 || 99));
   });
 
-  const heading = isSaved ? 'Saved Wishlist' : isSearch ? `Search: “${esc(q || 'All')}”` : isAll ? 'All Market Electronics' : isRef ? 'Feature Phone Archive' : catLabel(mode);
-  const sub = isSaved ? `${list.length} saved items` : isAll ? `Every electronic category stocked across Vapi — ${list.length} items` : baseCat ? catBy(baseCat).desc : `${list.length} matching products`;
+  const heading = isSaved ? 'Saved Wishlist' : isSearch ? `Search: “${esc(q || 'All')}”` : isAll ? (SHOW_EXTENDED_ELECTRONICS ? 'All Market Electronics' : 'Phones & Accessories') : isRef ? 'Feature Phone Archive' : catLabel(mode);
+  const sub = isSaved ? `${list.length} saved items` : isAll ? `${list.length} items ready across Vapi` : baseCat ? catBy(baseCat).desc : `${list.length} matching products`;
 
   return `
   <div class="crumb">${link('/home', 'Home')} ${icon('chevronRight', 12)} <b>${heading}</b></div>
@@ -575,7 +622,7 @@ function renderCatalog(mode) {
     </div>
   </div>` : ''}
   ${isAll || isSearch ? `<div class="cat-pills">
-    <button type="button" class="cat-pill ${!catFilter ? 'on' : ''}" onclick="catFilter='';limit=16;draw()">All (${data.products.filter(p => !isFeat(p)).length})</button>
+    <button type="button" class="cat-pill ${!catFilter ? 'on' : ''}" onclick="catFilter='';limit=16;draw()">All (${data.products.filter(p => isVisibleProd(p) && !isFeat(p)).length})</button>
     ${CATS.filter(c => c.id !== 'reference').map(c => `<button type="button" class="cat-pill ${catFilter === c.id ? 'on' : ''}" onclick="catFilter='${c.id}';brandFilter=[];limit=16;draw()">${icon(c.ico, 14)} ${esc(c.name)}</button>`).join('')}
   </div>` : ''}
   ${!isSaved && !isRef ? brandRail('pickBrandInline') : ''}

@@ -19,13 +19,15 @@ const links = () => ({
   audit: ['Audit Log', 'receipt'],
   support: [l('Support', 'सहायता', 'સહાય'), 'help']
 });
-const categories = {
+const SHOW_EXTENDED_OPS = false;
+const ALL_OPS_CATS = {
   new: 'New Phones', repick: 'RePick', accessories: 'Accessories', laptops: 'Laptops & PCs',
   tablets: 'Tablets', audio: 'Audio', wearables: 'Wearables', tv: 'Smart TVs',
   cooling: 'ACs & Cooling', refrigerators: 'Refrigerators', washing: 'Washing Machines',
   kitchen: 'Kitchen Tech', appliances: 'Home Appliances', cameras: 'Cameras & Drones',
   gaming: 'Gaming', personal_care: 'Personal Care', smart_home: 'Smart Home & Auto'
 };
+const categories = SHOW_EXTENDED_OPS ? ALL_OPS_CATS : { new: 'New Phones', repick: 'RePick', accessories: 'Accessories' };
 const methods = {
   upi: 'Direct Merchant UPI', hosted: 'Hosted Gateway (Card/NB/Wallet)',
   split: 'Split Payment', emi: 'EMI Preview', cod: 'Pay on Delivery'
@@ -83,12 +85,12 @@ function orderCard(o) {
 function overview() {
   const queue = data.orders.filter(open), hold = data.orders.filter(x => x.status === 'disputed');
   const payments = data.orders.filter(x => x.status === 'delivered' && !x.settled);
-  const live = data.products.filter(x => x.active && x.stock > 0);
+  const live = data.products.filter(x => x.active && x.stock > 0 && (SHOW_EXTENDED_OPS || ['new','repick','accessories'].includes(x.category)));
   const catCounts = Object.keys(categories).map(k => [categories[k], data.products.filter(p => p.category === k && p.stock > 0).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const maxC = catCounts[0]?.[1] || 1;
   return '<div class=onums>' +
     metric('orders', 'Active Orders', queue.length) +
-    metric(central ? 'catalogue' : 'stock', 'Live SKUs (All 17 Cats)', live.length) +
+    metric(central ? 'catalogue' : 'stock', SHOW_EXTENDED_OPS ? 'Live SKUs (All 17 Cats)' : 'Live SKUs (P1)', live.length) +
     metric('settlements', 'Pending Net Payout', rs(amount(payments, 'payout'))) +
     metric(central ? 'flags' : 'support', central ? 'Disputes' : 'Open Tickets', central ? hold.length : data.tickets.filter(x => !x.resolved).length) +
     '</div><div class=ogrid>' +
@@ -112,7 +114,7 @@ function stock() {
   return panel('', '<div class=orow style="gap:10px">' +
     (!central ? nav('repick', '+ Add RePick', 'oblue') : '') +
     '<input aria-label="Search stock" placeholder="Search brand, model, SKU…" id=opSearch style="flex:1;min-width:180px">' +
-    '<select id=opCat aria-label="Filter category"><option value="">All 17 Categories</option>' + opts + '</select>' +
+    '<select id=opCat aria-label="Filter category"><option value="">' + (SHOW_EXTENDED_OPS ? 'All 17 Categories' : 'All P1 Categories') + '</option>' + opts + '</select>' +
     '</div><div id=opList class=ocol></div>');
 }
 function stockList() {
@@ -120,7 +122,7 @@ function stockList() {
   const c = root.querySelector('#opCat')?.value || '';
   catSel = c;
   const list = data.products
-    .filter(p => (!c || p.category === c) && (p.name + ' ' + p.brand + ' ' + p.spec + ' ' + p.id + ' ' + p.category).toLowerCase().includes(q))
+    .filter(p => (SHOW_EXTENDED_OPS || ['new','repick','accessories'].includes(p.category)) && (!c || p.category === c) && (p.name + ' ' + p.brand + ' ' + p.spec + ' ' + p.id + ' ' + p.category).toLowerCase().includes(q))
     .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
   root.querySelector('#opList').innerHTML =
     '<small>' + list.length + ' items shown</small>' +
@@ -293,7 +295,7 @@ function render() {
   const navItems = sections().map(k => nav(k, icon(links()[k][1]) + links()[k][0], page === k ? 'oselected' : '')).join('');
   root.innerHTML = '<div class=owrap><aside class=oside aria-label="Operations menu"><div class=oworld>' +
     (central ? '<strong>Cellio Central</strong>' : '<img alt="Cellio Business" style="width:130px" src="./media/business.png">') +
-    '<small>Vapi · 17 Categories · Sandbox</small></div>' + navItems + '</aside>' +
+    '<small>Vapi · ' + (SHOW_EXTENDED_OPS ? '17 Categories' : 'P1 Focus') + ' · Sandbox</small></div>' + navItems + '</aside>' +
     '<div class=omain><div class=ohead><div><div class=oeyebrow>' + esc(central ? 'Central Ops · Vapi' : data.merchant.name) + '</div><h1>' + links()[page][0] + '</h1></div>' +
     btn(icon('rotate', 18) + '<span>Refresh</span>', 'refresh', '', 'osync') + '</div><div hidden id=opError role=alert class="onote ocaution"></div>' +
     (!central && !data.merchant.approved ? note('Store paused. Approval required before listings can be sold.', true) : '') +

@@ -1,6 +1,6 @@
 (() => {
 const realFetch = window.fetch.bind(window);
-const key = 'cellio.ghpages.v3', clone = x => JSON.parse(JSON.stringify(x));
+const key = 'cellio.ghpages.v4', clone = x => JSON.parse(JSON.stringify(x));
 const randomUUID = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
 const randomInt = (a, b) => Math.floor(a + Math.random() * (b - a));
 const sessions = new Map();
@@ -325,7 +325,7 @@ function initSeed(){ if(!get('config','pricing'))tx(()=>{
 const send = (obj, status = 200) => ({ status, ok: status === 200, json: async () => obj });
 const canMp4 = !!document.createElement('video').canPlayType('video/mp4');
 initPromise = (async () => {
-  const [sr, lr] = await Promise.all([realFetch('./seed.json?v=3'), realFetch('./later.json?v=3')]);
+  const [sr, lr] = await Promise.all([realFetch('./seed.json?v=4'), realFetch('./later.json?v=4')]);
   seedData = await sr.json();
   laterData = await lr.json();
   initSeed();
