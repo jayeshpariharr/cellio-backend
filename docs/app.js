@@ -32,7 +32,7 @@ pop.onclose = () => { clearInterval(qrTimer); pop.replaceChildren(); };
 /* ===== COMPLETE MARKET ELECTRONICS CATEGORIES ===== */
 const CATS = [
   { id: 'new', name: 'Smartphones', hi: 'स्मार्टफ़ोन', gu: 'સ્માર્ટફોન', ico: 'smartphone', img: './media/p82.jpg', tag: '2–4 hr', desc: '5G flagships, mid-range & budget phones' },
-  { id: 'repick', name: 'RePick Used', hi: 'RePick पुराने फ़ोन', gu: 'RePick જૂના ફોન', ico: 'rotate', img: './media/r0.jpg', tag: 'VIDEO', cls: 'rp', desc: 'Inspected pre-owned phones with clips' },
+  { id: 'repick', name: 'RePick Used', hi: 'RePick पुराने फ़ोन', gu: 'RePick જૂના ફોન', ico: 'rotate', img: './media/r0_main.jpg', tag: 'VIDEO', cls: 'rp', desc: 'Inspected pre-owned phones with clips' },
   { id: 'laptops', name: 'Laptops & PCs', hi: 'लैपटॉप व पीसी', gu: 'લેપટોપ અને પીસી', ico: 'laptop', img: './media/cat_laptop.jpg', tag: 'Today', desc: 'MacBooks, gaming, monitors, printers & Wi-Fi' },
   { id: 'tablets', name: 'Tablets & E-Readers', hi: 'टैबलेट', gu: 'ટેબ્લેટ', ico: 'tablet', img: './media/cat_tablet.jpg', tag: 'Today', desc: 'iPads, Android tabs, styluses & Kindle' },
   { id: 'audio', name: 'Audio & Speakers', hi: 'ऑडियो', gu: 'ઓડિયો', ico: 'headphones', img: './media/cat_headphones.jpg', tag: '2–4 hr', desc: 'TWS earbuds, ANC headphones & soundbars' },
@@ -90,7 +90,7 @@ let qrTimer = null, qrSecs = 599;
 
 // Filter state
 let q = '', brandFilter = [], catFilter = '', maxPrice = 0, condFilter = 'all', onlyStock = false, sortBy = '', limit = 16;
-let pdpTab = 'specs', selVarIdx = 0, selColor = '', pdpImgIdx = 0, ackMap = {}, pdpAddons = [];
+let pdpTab = 'specs', selVarIdx = 0, selColor = '', pdpImgIdx = 0, ackMap = {}, pdpAddons = [], onlyVideo = false;
 
 const persistCart = () => localStorage.setItem('cellio.cartItems', JSON.stringify(cartItems));
 const pBy = id => data?.products?.find(p => p.id === id);
@@ -362,17 +362,19 @@ function prodCard(p) {
   const savedOn = saved.includes(p.id);
   const buyable = canBuy(p);
   const isInst = p.deliveryType === 'scheduled_install';
+  const rp = isRep(p);
+  const pCount = (p.galleryPhotos?.length || (p.photo ? 1 : 0));
   const badges = [];
-  if (isRep(p)) badges.push(`<span class="pill pill-orange">REPICK · ${esc(p.grade || 'Inspected')}</span>`);
+  if (rp) badges.push(`<span class="pill pill-orange">${esc(p.grade || 'Inspected')} · ${p.batteryNum || 85}%</span>`);
   else if (isInst) badges.push(`<span class="pill pill-amber">${icon('wrench', 10)} + INSTALL</span>`);
   else if (off >= 15) badges.push(`<span class="pill pill-green">${off}% OFF</span>`);
-  return `<article class="pcard">
+  return `<article class="pcard ${rp ? 'is-repick' : ''} ${rp && p.isRepresentativePhoto ? 'rep-ref' : ''}">
     <div class="photo">
       <div class="p-badges">${badges.join('')}</div>
       <button type="button" class="save ${savedOn ? 'active' : ''}" aria-label="${savedOn ? 'Remove from saved' : 'Save'} ${esc(p.name)}" onclick="toggleSave('${esc(p.id)}')">${icon(savedOn ? 'heartFill' : 'heart', 17)}</button>
       ${link('/product/' + p.id, `<img src="${esc(p.photo || './media/cat_smartphone.svg')}" alt="${esc(p.name)}">`, 'pimg')}
       ${p.video ? `<button type="button" class="clip" onclick="openClip('${esc(p.id)}')">${icon('play', 12)} Watch clip</button>` : ''}
-      ${p.isRepresentativePhoto && !p.video ? `<span class="rep-dot" title="Representative category image">Sample img</span>` : ''}
+      ${rp && pCount > 1 ? `<span class="rp-count">${pCount} photos</span>` : p.isRepresentativePhoto && !p.video ? `<span class="rep-dot" title="Representative image">${rp ? 'Model ref' : 'Sample img'}</span>` : ''}
     </div>
     <div class="info">
       <div class="p-brand">
@@ -544,6 +546,7 @@ function renderCatalog(mode) {
   if (condFilter === 'new') list = list.filter(p => p.category !== 'repick');
   if (condFilter === 'repick') list = list.filter(isRep);
   if (onlyStock) list = list.filter(canBuy);
+  if (mode === 'repick' && onlyVideo) list = list.filter(p => !!p.video);
 
   list.sort((a, b) => {
     if (sortBy === 'price_asc') return (a.price || 9e9) - (b.price || 9e9);
@@ -564,6 +567,13 @@ function renderCatalog(mode) {
     <div><h1>${heading}</h1><p>${esc(sub)}</p></div>
     <button type="button" class="mob-filter-btn btn-soft" onclick="document.querySelector('.filters').classList.toggle('open')">${icon('sliders', 16)} Filters</button>
   </div>
+  ${mode === 'repick' ? `<div class="repick-banner">
+    <div><b>${icon('shield', 16)} RePick Inspected Pre-Owned · Every Unit Is Unique</b><p>Real multi-angle photos & video inspection clips before you pay · Masked IMEI · Open-box OTP check at doorstep.</p></div>
+    <div class="repick-stats">
+      <button type="button" class="f-chip ${!onlyVideo ? 'on' : ''}" onclick="onlyVideo=false;draw()">All RePick (${data.products.filter(isRep).length})</button>
+      <button type="button" class="f-chip ${onlyVideo ? 'on' : ''}" onclick="onlyVideo=true;draw()">${icon('play', 12)} With Video (${data.products.filter(p => isRep(p) && p.video).length})</button>
+    </div>
+  </div>` : ''}
   ${isAll || isSearch ? `<div class="cat-pills">
     <button type="button" class="cat-pill ${!catFilter ? 'on' : ''}" onclick="catFilter='';limit=16;draw()">All (${data.products.filter(p => !isFeat(p)).length})</button>
     ${CATS.filter(c => c.id !== 'reference').map(c => `<button type="button" class="cat-pill ${catFilter === c.id ? 'on' : ''}" onclick="catFilter='${c.id}';brandFilter=[];limit=16;draw()">${icon(c.ico, 14)} ${esc(c.name)}</button>`).join('')}
@@ -646,12 +656,14 @@ function renderProduct(id) {
   }).slice(0, 4);
   const similar = data.products.filter(x => x.id !== p.id && x.category === p.category && !isFeat(x)).slice(0, 4);
   const recentProds = recent.filter(rid => rid !== p.id).map(pBy).filter(Boolean).slice(0, 4);
+  const gPhotos = Array.isArray(p.galleryPhotos) && p.galleryPhotos.length ? p.galleryPhotos : [{ src: p.photo || './media/cat_smartphone.svg', label: 'Studio' }];
   const gallery = [
-    { type: 'img', src: p.photo || './media/cat_smartphone.svg', label: 'Studio' },
+    ...gPhotos.map(gp => ({ type: 'img', src: gp.src, label: gp.label || 'Photo' })),
     ...(p.video ? [{ type: 'video', src: p.video, poster: p.photo, label: 'Video Clip' }] : []),
     { type: 'specs', label: 'Specs Card' },
     { type: 'inbox', label: 'In the Box' },
   ];
+  const vidIdx = gallery.findIndex(g => g.type === 'video');
   const curG = gallery[pdpImgIdx] || gallery[0];
   const emiMo = price > 0 ? Math.round((price * 1.075) / 6) : 0;
 
@@ -666,23 +678,26 @@ function renderProduct(id) {
   <div class="pdp-grid">
     <!-- Left Sticky Gallery -->
     <div class="pdp-media">
-      <div class="pdp-stage" onclick="${curG.type === 'img' ? `openZoom('${esc(curG.src)}','${esc(p.name)}')` : curG.type === 'video' ? `openClip('${esc(p.id)}')` : ''}">
-        <div class="stage-tools" onclick="event.stopPropagation()">
+      <div class="pdp-stage ${curG.type === 'video' ? 'video-mode' : ''} ${isR && !p.isRepresentativePhoto && curG.type === 'img' ? 'rp-photo' : ''}" onclick="${curG.type === 'img' ? `openZoom('${esc(curG.src)}','${esc(p.name)} · ${esc(curG.label)}')` : ''}">
+        ${curG.type !== 'video' ? `<div class="stage-tools" onclick="event.stopPropagation()">
           <button type="button" aria-label="Wishlist" onclick="toggleSave('${esc(p.id)}')" class="${saved.includes(p.id) ? 'red' : ''}">${icon(saved.includes(p.id) ? 'heartFill' : 'heart', 18)}</button>
           <button type="button" aria-label="Share product link" onclick="copyText(location.href,'Product link copied')">${icon('share', 17)}</button>
-        </div>
+        </div>` : `<div class="vid-bar" onclick="event.stopPropagation()">
+          <button type="button" onclick="pdpImgIdx=0;draw()">← Photos</button>
+          <button type="button" onclick="openClip('${esc(p.id)}')">${icon('eye', 13)} Theater View</button>
+        </div>`}
         ${curG.type === 'img' ? `<img src="${esc(curG.src)}" alt="${esc(p.name)}">` :
-          curG.type === 'video' ? `<div style="text-align:center"><img src="${esc(curG.poster)}" style="max-height:260px;margin:0 auto 12px;border-radius:12px" alt=""><button type="button" class="btn-orange" onclick="event.stopPropagation();openClip('${esc(p.id)}')">${icon('play', 16)} Play Real Inspection Clip</button></div>` :
+          curG.type === 'video' ? `<video playsinline muted autoplay loop controls poster="${esc(curG.poster)}" src="${esc(curG.src)}" onerror="if(this.src.includes('.mp4')){this.onerror=null;this.src=this.src.replace('.mp4','.webm')}"></video>` :
           curG.type === 'specs' ? `<div style="width:100%;padding:12px;cursor:default"><h3>Key Highlights</h3>${(p.highlights || []).map(h => `<p style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:8px 0">${icon('checkCircle', 16, 'green')} ${esc(h)}</p>`).join('')}</div>` :
           `<div style="width:100%;padding:12px;cursor:default"><h3>What’s in the Box</h3>${(p.inBox || []).map(h => `<p style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:8px 0">${icon('box', 16, 'blue')} ${esc(h)}</p>`).join('')}</div>`}
-        ${p.video && curG.type === 'img' ? `<button type="button" class="btn-orange btn-sm stage-clip" onclick="event.stopPropagation();openClip('${esc(p.id)}')">${icon('play', 13)} Watch Clip</button>` : ''}
+        ${p.video && curG.type === 'img' ? `<div class="stage-clip" style="display:flex;gap:6px" onclick="event.stopPropagation()"><button type="button" class="btn-orange btn-sm" onclick="pdpImgIdx=${vidIdx};draw()">${icon('play', 13)} Play Video Inline</button><button type="button" class="btn-dark btn-sm" onclick="openClip('${esc(p.id)}')">Theater</button></div>` : ''}
       </div>
       <div class="pdp-thumbs">
-        ${gallery.map((g, idx) => `<button type="button" class="pdp-thumb ${pdpImgIdx === idx ? 'on' : ''}" onclick="pdpImgIdx=${idx};draw()">
-          ${g.type === 'img' ? `<img src="${esc(g.src)}" alt="">` : icon(g.type === 'video' ? 'play' : g.type === 'specs' ? 'fileText' : 'box', 20) + `<span>${g.label}</span>`}
+        ${gallery.map((g, idx) => `<button type="button" class="pdp-thumb ${pdpImgIdx === idx ? 'on' : ''}" onclick="pdpImgIdx=${idx};draw()" title="${esc(g.label)}">
+          ${g.type === 'img' ? `<img src="${esc(g.src)}" alt="${esc(g.label)}">` : icon(g.type === 'video' ? 'play' : g.type === 'specs' ? 'fileText' : 'box', 20) + `<span>${esc(g.label)}</span>`}
         </button>`).join('')}
       </div>
-      ${p.isRepresentativePhoto ? `<p class="small muted" style="text-align:center;margin:8px 0 0">${icon('info', 12)} Representative studio photo for demo catalogue.</p>` : ''}
+      ${p.isRepresentativePhoto ? `<p class="small muted" style="text-align:center;margin:8px 0 0">${icon('info', 12)} ${isR ? 'Model reference photo — confirm live unit photos & video from shop before OTP.' : 'Representative studio photo for demo catalogue.'}</p>` : isR ? `<p class="small green" style="text-align:center;margin:8px 0 0;font-weight:650">${icon('checkCircle', 12)} ${gPhotos.length} real angle crops + inspection video (demo unit)</p>` : ''}
     </div>
 
     <!-- Center Product Info & Config -->
@@ -1406,20 +1421,43 @@ function openClip(id) {
   const i = vids.findIndex(p => p.id === id);
   const p = vids[i] || pBy(id);
   if (!p) return;
-  dialog(`<h3>${esc(p.name)}</h3>
-    <video playsinline muted autoplay controls src="${esc(p.video)}"></video>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <div><b class="tabular" style="font-size:18px">${rs(p.price)}</b> · <span class="orange small" style="font-weight:700">${esc(p.grade)} · ${p.batteryNum || 85}% bat</span></div>
-      <span class="small muted">Clip ${i + 1} / ${vids.length} (Sample)</span>
-    </div>
-    <p class="small muted" style="margin:6px 0 12px">${esc(p.defect || 'Demo footage only — verify exact unit before purchase.')}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn-soft" onclick="openClip('${esc(vids[(i + vids.length - 1) % vids.length].id)}')">← Prev</button>
-      ${link('/product/' + p.id, 'Open Passport & Buy', 'btn-orange')}
-      <button type="button" class="btn-soft" onclick="openClip('${esc(vids[(i + 1) % vids.length].id)}')">Next →</button>
-    </div>`, true);
+  pop.className = 'theater';
+  pop.innerHTML = `<button class="close" aria-label="Close" onclick="pop.close()">${icon('x', 18)}</button>
+    <div class="theater-grid">
+      <div class="theater-vid">
+        <video playsinline autoplay loop muted controls poster="${esc(p.photo)}" src="${esc(p.video)}"></video>
+        <div class="theater-speed">
+          ${[0.5, 1, 1.5].map(sp => `<button type="button" class="${sp === 1 ? 'on' : ''}" onclick="const v=pop.querySelector('video');v.playbackRate=${sp};this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${sp}×</button>`).join('')}
+          <button type="button" onclick="const v=pop.querySelector('video');v.muted=!v.muted;this.textContent=v.muted?'Unmute':'Mute'">Unmute</button>
+        </div>
+      </div>
+      <div class="theater-side">
+        <span class="pill pill-orange" style="width:fit-content">REPICK VIDEO · ${i + 1} / ${vids.length}</span>
+        <h3>${esc(p.name)}</h3>
+        <div style="display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums">
+          <strong style="font-size:24px;color:#fff">${rs(p.price)}</strong>
+          ${p.mrp > p.price ? `<span style="color:#94a3b8;text-decoration:line-through;font-size:13px">${rs(p.mrp)}</span>` : ''}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill pill-dark" style="border:1px solid rgba(255,255,255,.2)">${esc(p.grade || 'Good')} (${p.conditionScore || 86}/100)</span>
+          <span class="pill pill-green">${p.batteryNum || 85}% Battery</span>
+          <span class="pill pill-blue">${esc(p.maskedImei || '•••• 4821')}</span>
+        </div>
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;margin:4px 0">${esc(p.defect || 'Demo footage only — verify exact unit & seal before sharing OTP.')}</p>
+        <div style="font-size:12px;color:#94a3b8">${icon('store', 13)} ${esc(p.seller || 'Vapi Electronics Hub')}</div>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+          <button type="button" class="btn-soft btn-sm" style="background:rgba(255,255,255,.12);color:#fff" onclick="openClip('${esc(vids[(i + vids.length - 1) % vids.length].id)}')">← Prev</button>
+          ${link('/product/' + p.id, 'Open Passport & Buy', 'btn-orange btn-sm')}
+          <button type="button" class="btn-soft btn-sm" style="background:rgba(255,255,255,.12);color:#fff" onclick="openClip('${esc(vids[(i + 1) % vids.length].id)}')">Next →</button>
+        </div>
+        <div class="theater-strip" aria-label="Switch RePick clip">
+          ${vids.map(vp => `<button type="button" class="${vp.id === p.id ? 'on' : ''}" title="${esc(vp.name)}" onclick="openClip('${esc(vp.id)}')"><img src="${esc(vp.photo)}" alt="${esc(vp.name)}"></button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  if (!pop.open) pop.showModal();
   const v = pop.querySelector('video');
-  v.onerror = () => { v.onerror = null; if (p.video?.startsWith('./media/')) v.src = p.video.replace('.mp4', '.webm'); else msg('Video unavailable'); };
+  v.onerror = () => { v.onerror = null; if (p.video?.startsWith('./media/') || p.video?.startsWith('./media/')) v.src = p.video.replace('.mp4', '.webm'); else msg('Video unavailable'); };
 }
 
 function openZoom(src, name) {
