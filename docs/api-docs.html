@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1458DD" />
+  <title>Cellio Backend — API Documentation &amp; Deploy Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#F8FAFD;color:#172033;}</style>
+</head>
+<body class="min-h-screen pb-14">
+  <header class="bg-[#15243B] text-white border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-5 py-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-2xl font-extrabold tracking-tight">cellio<span class="text-[#FFB800]">.</span> <span class="text-xs font-bold uppercase tracking-widest text-[#FFB800] ml-1">Backend API</span></div>
+        <p class="text-xs text-slate-300 mt-1">Shared authoritative modular monolith (`/api/v1`) • Zero-dependency Node 20 + PostgreSQL 15+ DDL</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-bold">
+        <a href="https://github.com/jayeshpariharr/cellio-backend" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20">GitHub Repo ↗</a>
+        <a href="https://render.com/deploy?repo=https://github.com/jayeshpariharr/cellio-backend" class="px-4 py-2 rounded-xl bg-[#FFB800] text-[#172033]">Deploy Live Server (Render) ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 py-6 space-y-6">
+    <div class="rounded-2xl bg-[#FFF3D1] border border-[#F3DCA0] p-4 text-xs text-[#172033]">
+      <strong>Honest Hosting Note:</strong> GitHub Pages serves static HTML/JS only and cannot execute Node.js servers. This page is the live <strong>API Documentation &amp; Endpoint Explorer</strong>. Click <strong>Deploy Live Server (Render)</strong> above (using included <code>render.yaml</code> / <code>Dockerfile</code>) to get a live <code>https://cellio-backend.onrender.com/api/v1</code> URL.
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-3 text-xs">
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4"><div class="text-[#64748B] font-semibold">Integration Tests</div><div class="text-xl font-extrabold text-[#16865B] mt-0.5">8 / 8 Passed</div><div class="text-[11px] text-[#64748B] mt-1"><code>node --test tests/backend.test.js</code></div></div>
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4"><div class="text-[#64748B] font-semibold">RBAC &amp; Isolation</div><div class="text-xl font-extrabold text-[#1458DD] mt-0.5">15 Roles × 13 Caps</div><div class="text-[11px] text-[#64748B] mt-1">Strict 401 / 403 tenant guards</div></div>
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4"><div class="text-[#64748B] font-semibold">DB Schema</div><div class="text-xl font-extrabold text-[#172033] mt-0.5">PostgreSQL 15+</div><div class="text-[11px] text-[#64748B] mt-1"><code>001_initial_schema.sql</code></div></div>
+    </div>
+
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold">Authoritative `/api/v1` Endpoints</h2>
+        <input id="epFilter" type="search" placeholder="Filter endpoints (e.g. b2b, c2b, repair, admin)..." class="h-9 px-3 rounded-xl border border-[#CBD5E1] text-xs w-64" />
+      </div>
+      <div id="epList" class="divide-y divide-[#F1F5F9] text-xs"></div>
+    </div>
+  </main>
+
+  <script>
+    const EPS = [
+      ['GET', '/health', 'Public', 'Service health check & active mode'],
+      ['POST', '/auth/login', 'Public', 'Scrypt verify + signed bearer token'],
+      ['GET', '/auth/me', 'Auth', 'User profile, role, capabilities & business'],
+      ['GET', '/localities', 'Public', 'Active coverage areas (Vapi, Daman, Silvassa, Valsad)'],
+      ['GET', '/b2c/listings', 'Public', 'Hyperlocal listings (redacted — zero cost/IMEI/supplier)'],
+      ['POST', '/b2c/reservations', 'Consumer', 'Idempotent reservation + atomic stock lock + server price'],
+      ['POST', '/b2c/reservations/:id/transition', 'Auth', 'Confirm, complete, or cancel (restores stock)'],
+      ['GET', '/inventory', 'Role', 'Private tenant inventory (cost hidden from technicians)'],
+      ['POST', '/inventory/units', 'Role', 'Add serialized IMEI / qty unit (duplicate IMEI blocked)'],
+      ['GET', '/c2b/requests', 'Auth', 'Masked-contact C2B sell requests'],
+      ['POST', '/c2b/requests', 'Consumer', 'Create sell request (contact-leak blocked)'],
+      ['POST', '/c2b/requests/:id/bids', 'KYB', 'KYB-verified blind bid (contact-leak blocked)'],
+      ['POST', '/c2b/requests/:id/accept', 'Consumer', 'Accept winning blind bid'],
+      ['POST', '/c2b/requests/:id/acquire', 'Merchant', 'Inspect & intake unit into RePick inventory'],
+      ['GET', '/b2b/listings', 'Wholesale', 'Separate B2B wholesale listings & slab pricing'],
+      ['POST', '/b2b/orders', 'Wholesale', 'Server computes authoritative quantity slab total'],
+      ['POST', '/b2b/orders/:id/confirm', 'Supplier', 'Supplier confirms wholesale PO'],
+      ['POST', '/b2b/orders/:id/receive', 'Buyer', 'Goods Receipt (GRN) -> increments inventory once'],
+      ['POST', '/repair/leads', 'Consumer', 'Masked IVR lead (water damage -> 0-day warranty)'],
+      ['POST', '/repair/jobs/:id/parts', 'Repair', 'Single spare-part deduction'],
+      ['POST', '/repair/jobs/:id/invoice', 'Repair', 'Duplicate-guarded repair invoice'],
+      ['GET', '/finance/summary', 'Owner/Acct', 'Finance summary (403 for technician)'],
+      ['GET', '/admin/overview', 'Admin', 'Founder KPIs, businesses, listings, disputes, config'],
+      ['POST', '/admin/merchants/:id/kyb', 'Admin', 'Verify / reject / suspend merchant KYB'],
+      ['POST', '/admin/listings/:id/moderate', 'Admin', 'Approve / pause / reject B2C listing'],
+      ['PUT', '/admin/config', 'Admin', 'Update commercial fees & feature flags'],
+      ['GET', '/admin/audit', 'Admin', 'Immutable append-only audit log'],
+    ];
+    const badgeCls = m => m === 'GET' ? 'bg-[#EFF5FF] text-[#1458DD]' : m === 'PUT' ? 'bg-[#FFF3D1] text-[#172033]' : 'bg-[#ECFDF5] text-[#16865B]';
+    function render(q = '') {
+      const s = q.toLowerCase().trim();
+      const rows = EPS.filter(e => !s || e.join(' ').toLowerCase().includes(s));
+      document.getElementById('epList').innerHTML = rows.map(([m, p, role, d]) =>
+        `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded font-mono font-bold text-[10px] ${badgeCls(m)}">${m}</span><code class="font-mono font-bold text-[#172033]">/api/v1${p}</code></div><div class="flex items-center gap-2"><span class="text-[#475569]">${d}</span><span class="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[10px] font-bold text-[#475569]">${role}</span></div></div>`
+      ).join('');
+    }
+    document.getElementById('epFilter').oninput = e => render(e.target.value);
+    render();
+  </script>
+</body>
+</html>

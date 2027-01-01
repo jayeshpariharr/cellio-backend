@@ -1,0 +1,77 @@
+/* Merchant and Central screens. Keep controls independent of consumer commerce styling. */
+#app .op{padding:16px clamp(10px,2vw,30px);container-type:inline-size;color:#11284d;line-height:1.5;font-size:14px;margin:auto;max-width:1420px;--border:#dde6f3;--soft:#edf4ff;--sky:#1054db;--mut:#566b85}
+.op *{box-sizing:border-box}
+.op h1,.op h2,.op h3,.op p{margin:0;color:inherit}
+.op h1{font-size:clamp(23px,3cqw,31px);letter-spacing:-.045em;line-height:1.2}
+.op h2{font-size:19px;letter-spacing:-.025em}
+.op h3{font-size:16px;letter-spacing:-.015em}
+.op p,.op small{color:var(--mut);font-size:13px}
+.op :is(b,p,small,strong,span,h3){overflow-wrap:anywhere}
+.op :is(button,input,select,textarea){color:inherit;padding:10px 14px;border:1px solid var(--border);font:inherit;border-radius:11px;min-height:44px;background:white;min-width:0;max-width:100%;height:auto}
+.op button,.op .oclick{font-weight:650;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:normal;text-transform:none}
+.op button:hover{border-color:var(--sky);color:var(--sky)}
+.op button:disabled{opacity:.55;cursor:progress}
+.op :focus-visible{outline:3px solid #78a9ff;outline-offset:2px}
+.op button.oblue{background:var(--sky);border-color:transparent;color:white}
+.op button.oblue:hover{background:#073fa8}
+.op .oclean{background:transparent;border:0;color:var(--sky);padding:8px 2px}
+.op .ored{color:#a43220;background:#fff3f1}
+.op .otag,.op .omark{display:inline-flex;align-items:center;gap:5px;background:#e4f8ee;color:#086543;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;align-self:center}
+.op .owait{color:#91420c;background:#fff1df}
+.op .omark{color:#174cb0;background:#e8f1ff}
+.op .owrap{display:grid;grid-template-columns:201px minmax(0,1fr);gap:24px}
+.op .oside{min-width:0;display:flex;flex-direction:column;gap:4px;align-self:start;padding:15px 10px;background:white;border-radius:18px;border:1px solid var(--border)}
+.op .oside button{justify-content:start;border:none;background:transparent;color:#375077;font-size:14px}
+.op .oside button:hover,.op .oside .oselected{color:#0b50c9;background:var(--soft)}
+.op .oworld{padding:12px 14px 17px;display:grid;gap:6px}
+.op .oworld strong{font-size:17px;letter-spacing:-.03em}
+.op .oworld small,.op .oeyebrow{font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--sky)}
+.op .omain,.op .ocol,.op .opanel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.op .omain{padding:8px 0 95px}
+.op .orow,.op .oaction,.op .ohead{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.op .orow,.op .ohead{justify-content:space-between}
+.op .ohead{margin-bottom:5px}
+.op .opanel{border-radius:17px;border:1px solid var(--border);background:white;padding:19px;gap:13px}
+.op .ogrid,.op .onums,.op .otwo{display:grid;gap:15px;grid-template-columns:1.45fr 1fr;align-items:start}
+.op .onums{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.op .otwo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.op .onum{display:grid;text-align:left;justify-content:stretch;gap:5px;align-content:space-between;padding:17px;border-radius:15px}
+.op .onum small{font-size:12px}
+.op .onum b{font-size:clamp(20px,2.15cqw,28px);font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+.op .onum:first-child{background:linear-gradient(125deg,#114bbf,#1674df);color:white}
+.op .onum:first-child small{color:white}
+.op .onum:first-child:after{content:"";height:3px;background:#ffbf36;width:26px;border-radius:2px}
+.op .oline{border-top:1px solid var(--border);padding-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.op .oline:first-child{border-top:0;padding-top:0}
+.op .oflex{min-width:120px;flex:1}
+.op .opicture{width:50px;height:59px;object-fit:contain;border-radius:9px;background:#f8fafe}
+.op .onote{background:#eff5ff;color:#204676;padding:14px 16px;border-radius:12px;line-height:1.5}
+.op .ocaution{background:#fff5e6;color:#843c08}
+.op .onothing{text-align:center;padding:24px 8px}
+.op label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.op label :is(select,input,textarea){font-weight:400;width:100%;font-size:15px}
+.op .ocheck{display:flex;align-items:center;gap:9px;min-height:40px}
+.op label input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--sky);flex-shrink:0}
+.op .odata{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.op .odata label{align-content:end}
+.op details{border-top:1px solid var(--border);padding-top:10px}
+.op summary{cursor:pointer;font-weight:700;padding:6px 0}
+.op .otrail{display:flex;gap:8px;overflow:auto}
+.op .otrail button{white-space:nowrap;min-width:max-content}
+.op .otrail .oselected{background:#173864;color:white}
+.op video,.op .opreview{display:block;width:100%;max-height:250px;object-fit:contain;border-radius:12px;background:#eaf1fb}
+.op [hidden]{display:none!important}
+.op .opos{color:#086543}
+.op .oneg{color:#a1321e}
+.op .ostick{position:sticky;top:92px}
+.op .oreport{font-variant-numeric:tabular-nums;font-size:26px;font-weight:750;letter-spacing:-.05em}
+.op .obar{height:8px;background:#e8eef8;border-radius:99px;overflow:hidden}
+.op .obar i{display:block;height:100%;background:linear-gradient(90deg,#1054db,#38bdf8);border-radius:99px}
+.op .otag.ored{background:#fff1f2;color:#b91c1c}
+.op details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:8px 12px}
+.op details summary{padding:4px 0}
+@container(max-width:1000px){.op .owrap{grid-template-columns:170px minmax(0,1fr);gap:15px}.op .onums{grid-template-columns:1fr 1fr}.op .ogrid{grid-template-columns:1fr}.op .ostick{position:static}}
+@container(max-width:760px){.op .owrap{display:block}.op .oside{flex-direction:row;overflow:auto;padding:4px;gap:2px;border-radius:13px;margin-bottom:9px}.op .oside button{flex-shrink:0;padding:8px 11px;white-space:nowrap;font-size:13px}.op .oworld{display:none}.op .opanel{padding:14px}.op .oline{gap:9px}.op .oline>.oaction{width:100%}.op .oline>.oaction button{flex:1}.op .odata{grid-template-columns:1fr 1fr}.op .otwo{grid-template-columns:1fr}.op .onum{padding:12px}.op .onums{gap:9px}.op .onum .ico{display:none}.op .oeyebrow{letter-spacing:.035em}.op .omain{gap:12px}.op .opicture{width:39px;height:48px}.op .oflex{min-width:95px}.op .ohead .osync{padding:9px}.op .osync span:last-child{display:none}.op .opanel .orow>h2{font-size:17px}}
+.op .ico{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.op .ico svg{width:100%;height:100%}
+.op [hidden]{display:none}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <defs>
+    <linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+    <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0f172a" stop-opacity=".22"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="320" height="320" fill="#fff"/>
+  <ellipse cx="160" cy="276" rx="82" ry="10" fill="url(#sh)"/>
+  <!-- Back phone -->
+  <rect x="76" y="42" width="114" height="222" rx="22" fill="url(#bk)" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="88" y="54" width="44" height="62" rx="14" fill="#1e293b"/>
+  <circle cx="102" cy="70" r="8" fill="#020617" stroke="#94a3b8"/><circle cx="102" cy="96" r="8" fill="#020617" stroke="#94a3b8"/><circle cx="121" cy="83" r="5" fill="#fef08a"/>
+  <!-- Front phone -->
+  <rect x="132" y="48" width="114" height="222" rx="22" fill="#0f172a"/>
+  <rect x="138" y="54" width="102" height="210" rx="18" fill="url(#ph)"/>
+  <rect x="174" y="61" width="30" height="8" rx="4" fill="#020617"/>
+  <circle cx="204" cy="142" r="40" fill="#93c5fd" opacity=".2"/>
+</svg>
