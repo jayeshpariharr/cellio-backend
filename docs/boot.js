@@ -325,7 +325,7 @@ function initSeed(){ if(!get('config','pricing'))tx(()=>{
 const send = (obj, status = 200) => ({ status, ok: status === 200, json: async () => obj });
 const canMp4 = !!document.createElement('video').canPlayType('video/mp4');
 initPromise = (async () => {
-  const [sr, lr] = await Promise.all([realFetch('./seed.json'), realFetch('./later.json')]);
+  const [sr, lr] = await Promise.all([realFetch('./seed.json?v=3'), realFetch('./later.json?v=3')]);
   seedData = await sr.json();
   laterData = await lr.json();
   initSeed();
